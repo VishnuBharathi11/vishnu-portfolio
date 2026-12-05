@@ -1,158 +1,137 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Lenis from "@studio-freight/lenis";
+import { ArrowUpRight, Check, Copy, FileText, Mail } from "lucide-react";
+import ThreadsCanvas from "./components/reactbits/ThreadsCanvas";
+import SplitRevealText from "./components/reactbits/SplitRevealText";
+import MagneticButton from "./components/reactbits/MagneticButton";
+import EditorialProjectRow from "./components/projects/EditorialProjectRow";
 import {
-  Terminal,
-  Cloud,
-  Award,
-  Mail,
-  Check,
-  Copy,
-  MapPin,
-  GraduationCap,
-  Code2,
-  FileText,
-  Home,
-  FolderGit2,
-} from "lucide-react";
-import BlurText from "./components/reactbits/BlurText";
-import SpotlightBentoCard from "./components/reactbits/SpotlightBentoCard";
-import Dock from "./components/reactbits/Dock";
-import ProjectCard from "./components/projects/ProjectCard";
-import ProjectModal from "./components/projects/ProjectModal";
-import { PROFILE, TECH_STACK, PROJECTS, ACHIEVEMENTS } from "./data/portfolioData";
-
-function GithubIcon({ className = "h-4 w-4" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-      />
-    </svg>
-  );
-}
-
-function LinkedinIcon({ className = "h-4 w-4" }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-    </svg>
-  );
-}
+  PROFILE,
+  PROJECTS,
+  STACK_MARQUEE,
+  CAPABILITIES,
+} from "./data/portfolioData";
 
 export default function App() {
   const [copied, setCopied] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
+
+  // Initialize Awwwards-grade smooth inertial scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
+
+    let rafId;
+    function raf(time) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PROFILE.email);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 2200);
   };
 
-  const dockItems = [
-    { label: "Top", icon: <Home className="h-4 w-4" />, href: "#" },
-    { label: "Projects", icon: <FolderGit2 className="h-4 w-4" />, href: "#projects" },
-    { label: "Stack", icon: <Terminal className="h-4 w-4" />, href: "#stack" },
-    {
-      label: "Resume PDF",
-      icon: <FileText className="h-4 w-4" />,
-      href: "/Vishnu_Bharathi_Resume.pdf",
-      download: true,
-    },
-    {
-      label: "GitHub",
-      icon: <GithubIcon className="h-4 w-4" />,
-      href: PROFILE.github,
-      external: true,
-    },
-    {
-      label: "Copy Email",
-      icon: copied ? <Check className="h-4 w-4" /> : <Mail className="h-4 w-4" />,
-      onClick: handleCopyEmail,
-    },
-  ];
-
   return (
-    <div className="architectural-grid min-h-screen px-4 pt-8 pb-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Top Navigation Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface/90 px-5 py-3.5 shadow-bento backdrop-blur-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-cobalt font-mono text-sm font-bold text-white">
-              VB
-            </div>
-            <span className="font-semibold tracking-tight text-ink-primary">
-              {PROFILE.shortName}
+    <div className="min-h-screen bg-canvas text-ink-primary">
+      {/* Minimal Floating Editorial Navbar */}
+      <header className="fixed top-0 left-0 right-0 z-40 border-b border-border/70 bg-canvas/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-10">
+          <a href="#" className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-primary font-mono text-xs font-bold text-white">
+              {PROFILE.monogram}
             </span>
-          </div>
+            <span className="font-display text-sm font-bold tracking-tight">
+              {PROFILE.name}
+            </span>
+          </a>
 
-          <nav className="flex items-center gap-5 text-xs font-medium text-ink-secondary">
-            <a href="#projects" className="transition hover:text-accent-cobalt">
-              Projects
+          <nav className="hidden items-center gap-8 font-mono text-xs uppercase tracking-wider text-ink-secondary md:flex">
+            <a href="#work" className="transition hover:text-accent-cobalt">
+              01. Selected Work
             </a>
-            <a href="#stack" className="transition hover:text-accent-cobalt">
-              Stack
+            <a href="#architecture" className="transition hover:text-accent-cobalt">
+              02. Architecture
             </a>
-            <a href="#milestones" className="transition hover:text-accent-cobalt">
-              Milestones
+            <a href="#contact" className="transition hover:text-accent-cobalt">
+              03. Contact
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <a
+              href="/Vishnu_Bharathi_Resume.pdf"
+              download="Vishnu_Bharathi_Resume.pdf"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 font-mono text-xs font-medium text-ink-primary transition hover:border-accent-cobalt hover:text-accent-cobalt"
+            >
+              <FileText className="h-3.5 w-3.5 text-accent-cobalt" />
+              Resume
             </a>
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-ink-primary px-3 py-1.5 text-white transition hover:bg-accent-cobalt"
+              className="inline-flex items-center gap-1 rounded-full bg-ink-primary px-4 py-1.5 font-mono text-xs font-medium text-white transition hover:bg-accent-cobalt"
             >
-              <GithubIcon className="h-3.5 w-3.5" />
               GitHub
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
-          </nav>
-        </header>
+          </div>
+        </div>
+      </header>
 
-        {/* BENTO ROW 1: Hero + Status / AWS Telemetry */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Hero Card (8 Cols) */}
-          <SpotlightBentoCard className="flex flex-col justify-between lg:col-span-8">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent-emerald/30 bg-accent-emerald/10 px-3 py-1 text-xs font-medium text-emerald-800">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
-                </span>
-                {PROFILE.status}
-              </div>
+      {/* SECTION 1: Full-Viewport WebGL Interactive Hero */}
+      <section className="relative flex min-h-screen items-center overflow-hidden pt-20">
+        <ThreadsCanvas />
 
-              <BlurText
-                text={PROFILE.roleHeadline}
-                className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl"
-              />
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-16 sm:px-10">
+          <div className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/90 px-4 py-1.5 font-mono text-xs text-ink-secondary shadow-xs backdrop-blur-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-emerald opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-emerald" />
+            </span>
+            <span>{PROFILE.availability}</span>
+            <span className="text-ink-muted">•</span>
+            <span>{PROFILE.location}</span>
+          </div>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary">
-                {PROFILE.tagline}
-              </p>
-            </div>
+          <SplitRevealText
+            lines={[
+              { text: PROFILE.headlineTop, accent: false },
+              { text: PROFILE.headlineAccent, accent: true },
+              { text: PROFILE.headlineBottom, accent: false },
+            ]}
+            className="text-4xl font-bold leading-[1.03] tracking-tight sm:text-6xl lg:text-[5.25rem]"
+          />
 
-            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-2 rounded-xl bg-accent-cobalt px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-accent-cobalt-hover"
-              >
-                <Code2 className="h-4 w-4" />
-                Explore System Builds
-              </a>
+          <div className="mt-10 grid grid-cols-1 items-end gap-8 border-t border-border/80 pt-8 lg:grid-cols-12">
+            <p className="text-base leading-relaxed text-ink-secondary sm:text-lg lg:col-span-7">
+              {PROFILE.bio}
+            </p>
 
-              <a
-                href="/Vishnu_Bharathi_Resume.pdf"
-                download="Vishnu_Bharathi_Resume.pdf"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink-primary transition hover:border-accent-cobalt hover:text-accent-cobalt"
-              >
-                <FileText className="h-4 w-4 text-accent-cobalt" />
-                Download Resume
-              </a>
+            <div className="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
+              <MagneticButton>
+                <a
+                  href="#work"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent-cobalt px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-accent-cobalt/20 transition hover:bg-accent-cobalt-hover"
+                >
+                  Explore Selected Systems
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </MagneticButton>
 
               <button
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink-primary transition hover:border-accent-cobalt/50"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-5 py-3.5 font-mono text-xs font-medium text-ink-primary backdrop-blur-xs transition hover:border-accent-cobalt"
               >
                 {copied ? (
                   <>
@@ -166,171 +145,130 @@ export default function App() {
                   </>
                 )}
               </button>
-
-              <div className="ml-auto flex items-center gap-2">
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  className="rounded-xl border border-border bg-canvas p-2.5 text-ink-secondary transition hover:border-accent-cobalt hover:text-accent-cobalt"
-                >
-                  <GithubIcon className="h-4 w-4" />
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn"
-                  className="rounded-xl border border-border bg-canvas p-2.5 text-ink-secondary transition hover:border-accent-cobalt hover:text-accent-cobalt"
-                >
-                  <LinkedinIcon className="h-4 w-4" />
-                </a>
-              </div>
             </div>
-          </SpotlightBentoCard>
+          </div>
+        </div>
+      </section>
 
-          {/* Right Telemetry Column (4 Cols) */}
-          <div className="flex flex-col gap-6 lg:col-span-4">
-            <SpotlightBentoCard>
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                <GraduationCap className="h-4 w-4 text-accent-cobalt" />
-                Academic & Base
-              </div>
-              <p className="mt-3 text-sm font-semibold text-ink-primary">
-                {PROFILE.education}
-              </p>
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-secondary">
-                <MapPin className="h-3.5 w-3.5 text-accent-cobalt" />
-                {PROFILE.location}
-              </div>
-            </SpotlightBentoCard>
+      {/* SECTION 2: Kinetic Stack Velocity Strip */}
+      <section className="overflow-hidden border-y border-border bg-surface py-5">
+        <div className="animate-marquee flex items-center gap-10">
+          {[...STACK_MARQUEE, ...STACK_MARQUEE].map((item, i) => (
+            <div key={i} className="flex items-center gap-10">
+              <span className="font-display text-lg font-bold tracking-wider text-ink-primary sm:text-xl">
+                {item}
+              </span>
+              <span className="h-2 w-2 rounded-full bg-accent-cobalt" />
+            </div>
+          ))}
+        </div>
+      </section>
 
-            <SpotlightBentoCard className="flex-1">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  <Cloud className="h-4 w-4 text-accent-cobalt" />
-                  Current Focus
-                </div>
-                <span className="rounded-md bg-accent-emerald/10 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
-                  Active
+      {/* SECTION 3: Selected Engineering Works (Editorial + Interactive Sandboxes) */}
+      <section id="work" className="mx-auto max-w-7xl px-6 py-24 sm:px-10">
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-cobalt">
+              01 / Selected Engineering Works
+            </span>
+            <h2 className="mt-2 text-4xl font-bold tracking-tight text-ink-primary sm:text-5xl">
+              Systems Built for Production.
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-ink-secondary">
+            Interact with each live API sandbox to simulate request payloads, validation checks, and real-time backend responses.
+          </p>
+        </div>
+
+        <div>
+          {PROJECTS.map((project) => (
+            <EditorialProjectRow key={project.id} project={project} />
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION 4: Engineering Capabilities & Cloud Progression */}
+      <section
+        id="architecture"
+        className="border-t border-border bg-surface py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-cobalt">
+            02 / Core Engineering Pillars
+          </span>
+          <h2 className="mt-2 text-4xl font-bold tracking-tight text-ink-primary sm:text-5xl">
+            How I Architect Software.
+          </h2>
+
+          <div className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-3">
+            {CAPABILITIES.map((cap) => (
+              <div
+                key={cap.num}
+                className="rounded-2xl border border-border bg-canvas p-8 transition hover:border-accent-cobalt/50"
+              >
+                <span className="font-mono text-sm font-bold text-accent-cobalt">
+                  /{cap.num}
                 </span>
+                <h3 className="mt-4 text-2xl font-bold text-ink-primary">
+                  {cap.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                  {cap.desc}
+                </p>
               </div>
-              <h3 className="mt-3 text-base font-bold text-ink-primary">
-                AWS Cloud & Backend Architecture
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                Mastering EC2, S3, IAM, and VPC fundamentals alongside Java Spring Boot API design and automated Postman testing.
-              </p>
-            </SpotlightBentoCard>
-          </div>
-        </section>
-
-        {/* BENTO ROW 2: Featured Engineering Projects */}
-        <section id="projects" className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-ink-primary">
-                Featured Engineering Systems
-              </h2>
-              <p className="text-xs text-ink-secondary">
-                Toggle “Flow” on any card or click “Inspect Architecture” for the deep-dive spec sheet.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PROJECTS.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onInspect={setSelectedProject}
-              />
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* BENTO ROW 3: Tech Stack Matrix + Engineering Milestones */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Technical Stack (5 Cols) */}
-          <SpotlightBentoCard id="stack" className="lg:col-span-5">
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              <Terminal className="h-4 w-4 text-accent-cobalt" />
-              Technical Stack
-            </div>
-            <h3 className="mt-2 text-lg font-bold text-ink-primary">
-              Production Tools & Languages
-            </h3>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {TECH_STACK.map((item) => (
-                <div
-                  key={item.name}
-                  className="flex items-center gap-2 rounded-xl border border-border bg-canvas px-3 py-2 text-xs"
-                >
-                  <span className="font-semibold text-ink-primary">{item.name}</span>
-                  <span className="font-mono text-[10px] text-ink-muted">
-                    {item.category}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </SpotlightBentoCard>
-
-          {/* Milestones & Achievements (7 Cols) */}
-          <SpotlightBentoCard id="milestones" className="lg:col-span-7">
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              <Award className="h-4 w-4 text-accent-cobalt" />
-              Engineering Highlights
-            </div>
-            <h3 className="mt-2 text-lg font-bold text-ink-primary">
-              Hackathons, Cloud & Problem Solving
-            </h3>
-
-            <div className="mt-4 space-y-3">
-              {ACHIEVEMENTS.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-border bg-canvas p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-ink-primary">
-                      {item.title}
-                    </span>
-                    <span className="font-mono text-[11px] font-medium text-accent-cobalt">
-                      {item.subtitle}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </SpotlightBentoCard>
-        </section>
-
-        {/* Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-6 py-4 text-xs text-ink-secondary shadow-bento">
-          <span>
-            © 2026 {PROFILE.name} • Engineered with React, Vite & Tailwind CSS
+      {/* SECTION 5: Editorial Typographic Footer */}
+      <footer id="contact" className="border-t border-border bg-canvas py-24">
+        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-accent-cobalt">
+            03 / Let’s Build Together
           </span>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="inline-flex items-center gap-1.5 font-semibold text-accent-cobalt hover:underline"
-          >
-            <Mail className="h-3.5 w-3.5" />
-            Get in Touch
-          </a>
-        </footer>
-      </div>
+          <h2 className="mt-4 max-w-4xl text-4xl font-bold leading-tight tracking-tight text-ink-primary sm:text-6xl">
+            Ready to contribute to high-impact Java backend & cloud teams.
+          </h2>
 
-      {/* Deep-Dive Architecture Modal & Floating Magnetic Dock */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
-      <Dock items={dockItems} />
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <MagneticButton>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex items-center gap-2 rounded-full bg-ink-primary px-7 py-4 text-sm font-semibold text-white transition hover:bg-accent-cobalt"
+              >
+                <Mail className="h-4 w-4" />
+                Start a Conversation
+              </a>
+            </MagneticButton>
+
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-6 py-4 font-mono text-xs font-semibold text-ink-primary transition hover:border-accent-cobalt"
+            >
+              GitHub (@VishnuBharathi11)
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-6 py-4 font-mono text-xs font-semibold text-ink-primary transition hover:border-accent-cobalt"
+            >
+              LinkedIn Profile
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 font-mono text-xs text-ink-muted">
+            <span>© 2026 {PROFILE.name} • B.E. CSE (2027)</span>
+            <span>Built with React, Vite, WebGL (OGL) & Lenis</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
